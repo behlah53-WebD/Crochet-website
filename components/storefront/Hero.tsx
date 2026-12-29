@@ -215,6 +215,7 @@ export function Hero({ content }: HeroProps) {
                   alt={spotlightTitle}
                   fill
                   priority
+                  sizes="(max-width: 1024px) 100vw, 42vw"
                   className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-espresso-900/80 via-espresso-900/15 to-transparent" />
@@ -244,6 +245,7 @@ export function Hero({ content }: HeroProps) {
                     src={badge1Image}
                     alt={badge1Title}
                     fill
+                    sizes="48px"
                     className="object-cover"
                   />
                 </div>

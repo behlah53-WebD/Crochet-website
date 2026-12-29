@@ -4,8 +4,6 @@ import React, { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn, getSession } from "next-auth/react";
-import { Navbar } from "@/components/storefront/Navbar";
-import { Footer } from "@/components/storefront/Footer";
 import { Heart, Lock, Mail, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 
@@ -155,12 +153,10 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFF9F4]">
-      <Navbar />
+    <div className="flex-1 flex flex-col bg-[#FFF9F4]">
       <Suspense fallback={null}>
         <LoginForm />
       </Suspense>
-      <Footer />
     </div>
   );
 }

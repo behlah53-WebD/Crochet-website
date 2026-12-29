@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/db";
 import { FAQ } from "@/models/FAQ";
-import { DEFAULT_FAQS } from "@/lib/content";
+import { DEFAULT_FAQS } from "@/lib/default-content";
+import { revalidateFaqs } from "@/lib/revalidate";
 
 export async function GET() {
   try {
@@ -35,8 +36,10 @@ export async function POST(request: Request) {
         displayOrder: body.displayOrder || 0,
         isActive: body.isActive !== undefined ? body.isActive : true,
       });
+      revalidateFaqs();
       return NextResponse.json(created, { status: 201 });
     }
+    revalidateFaqs();
     return NextResponse.json({ ...body, _id: "faq-" + Date.now() }, { status: 201 });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
@@ -50,8 +53,10 @@ export async function PUT(request: Request) {
     const db = await connectToDatabase();
     if (db && FAQ && _id) {
       const updated = await FAQ.findByIdAndUpdate(_id, updateData, { new: true });
+      revalidateFaqs();
       return NextResponse.json(updated);
     }
+    revalidateFaqs();
     return NextResponse.json(body);
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
@@ -65,8 +70,10 @@ export async function DELETE(request: Request) {
     const db = await connectToDatabase();
     if (db && FAQ && id) {
       await FAQ.findByIdAndDelete(id);
+      revalidateFaqs();
       return NextResponse.json({ success: true });
     }
+    revalidateFaqs();
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

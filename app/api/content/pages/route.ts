@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/db";
 import { PageContent } from "@/models/PageContent";
-import { getPageContent, DEFAULT_ABOUT_PAGE } from "@/lib/content";
+import { getPageContent } from "@/lib/content";
+import { revalidatePageContent } from "@/lib/revalidate";
 
 export async function GET(request: Request) {
   try {
@@ -42,9 +43,11 @@ export async function PUT(request: Request) {
         if (data) page.data = data;
         await page.save();
       }
+      revalidatePageContent(slug);
       return NextResponse.json(page);
     }
 
+    revalidatePageContent(slug);
     return NextResponse.json({ slug, title, data });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

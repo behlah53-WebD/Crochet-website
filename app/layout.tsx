@@ -2,10 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, DM_Sans, Caveat, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
-import { CustomCursor } from "@/components/storefront/CustomCursor";
 import { YarnProgressBar } from "@/components/storefront/YarnProgressBar";
-import { BackToTopYarn } from "@/components/storefront/BackToTopYarn";
 import { MobileBottomNav } from "@/components/storefront/MobileBottomNav";
+import { DeferredCursor, DeferredBackToTop } from "@/components/storefront/DeferredAtmosphereWidgets";
 import { PwaRegister } from "@/components/PwaRegister";
 
 const fraunces = Fraunces({
@@ -98,13 +97,13 @@ export default function RootLayout({
 
         {/* Global Boutique Atmosphere Widgets */}
         <YarnProgressBar />
-        <CustomCursor />
+        <DeferredCursor />
         
         <Providers>
           <div className="relative z-[2] flex-1 flex flex-col pb-24 lg:pb-0">
             {children}
           </div>
-          <BackToTopYarn />
+          <DeferredBackToTop />
           <MobileBottomNav />
           <PwaRegister />
         </Providers>

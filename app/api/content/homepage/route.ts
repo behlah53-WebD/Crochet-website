@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/db";
 import { HomeContent } from "@/models/HomeContent";
-import { DEFAULT_HOME_CONTENT } from "@/lib/content";
+import { DEFAULT_HOME_CONTENT } from "@/lib/default-content";
+import { revalidateHomeContent } from "@/lib/revalidate";
 
 export async function GET() {
   try {
@@ -31,8 +32,10 @@ export async function PUT(request: Request) {
         Object.assign(content, body);
         await content.save();
       }
+      revalidateHomeContent();
       return NextResponse.json(content);
     }
+    revalidateHomeContent();
     return NextResponse.json(body);
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

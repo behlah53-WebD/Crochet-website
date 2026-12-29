@@ -2,8 +2,6 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { Navbar } from "@/components/storefront/Navbar";
-import { Footer } from "@/components/storefront/Footer";
 import {
   Sparkles,
   Check,
@@ -120,9 +118,7 @@ export default function CustomOrderPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF6F0] relative">
-      <Navbar />
-
+    <div className="flex-1 flex flex-col bg-[#FAF6F0] relative">
       <main className="flex-1 py-12 sm:py-16">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           {/* Atelier Studio Header */}
@@ -606,8 +602,6 @@ export default function CustomOrderPage() {
           )}
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 }

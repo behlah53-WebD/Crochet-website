@@ -264,6 +264,7 @@ export default function AdminTestimonialsPage() {
                       src={t.avatar}
                       alt={t.name}
                       fill
+                      sizes="40px"
                       className="object-cover"
                     />
                   </div>

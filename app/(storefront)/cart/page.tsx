@@ -3,10 +3,8 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Navbar } from "@/components/storefront/Navbar";
-import { Footer } from "@/components/storefront/Footer";
-import { useCart } from "@/lib/cart-context";
 import { formatPrice } from "@/lib/utils";
+import { useCart } from "@/lib/cart-context";
 import {
   ShoppingBag,
   Trash2,
@@ -58,9 +56,7 @@ export default function CartPage() {
   const amountNeeded = Math.max(0, freeShippingThreshold - subtotal);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFF9F4]">
-      <Navbar />
-
+    <div className="flex-1 flex flex-col bg-[#FFF9F4]">
       <main className="flex-1 py-10 sm:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
@@ -129,7 +125,7 @@ export default function CartPage() {
                     >
                       <div className="flex items-center gap-4">
                         <div className="relative w-20 h-20 rounded-2xl overflow-hidden bg-cream-100 border border-cream-200 flex-shrink-0">
-                          <Image src={item.image} alt={item.title} fill className="object-cover" />
+                          <Image src={item.image} alt={item.title} fill sizes="80px" className="object-cover" />
                         </div>
                         <div>
                           <Link href={`/products/${item.slug}`}>
@@ -355,8 +351,6 @@ export default function CartPage() {
           )}
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 }

@@ -16,13 +16,21 @@ import {
 import { toast } from "sonner";
 import { StitchDivider } from "./StitchDivider";
 
-export function Footer() {
+interface FooterSettings {
+  storeName?: string;
+  copyrightText?: string;
+  trustPillars?: { title: string; description: string; iconName?: string }[];
+}
+
+export function Footer({ initialSettings }: { initialSettings?: FooterSettings } = {}) {
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [settings, setSettings] = useState<any>({
-    storeName: "Loom & Love",
-    copyrightText: "Loom & Love Atelier. Hand-hooked with love in small batches.",
-    trustPillars: [
+    storeName: initialSettings?.storeName || "Loom & Love",
+    copyrightText:
+      initialSettings?.copyrightText ||
+      "Loom & Love Atelier. Hand-hooked with love in small batches.",
+    trustPillars: initialSettings?.trustPillars || [
       {
         title: "Free Insured Delivery",
         description: "Complimentary courier on orders over ₹999",
@@ -42,13 +50,17 @@ export function Footer() {
   });
 
   React.useEffect(() => {
+    if (initialSettings) {
+      setSettings((prev: any) => ({ ...prev, ...initialSettings }));
+      return;
+    }
     fetch("/api/settings")
       .then((res) => res.json())
       .then((data) => {
         if (data) setSettings((prev: any) => ({ ...prev, ...data }));
       })
       .catch(() => {});
-  }, []);
+  }, [initialSettings]);
 
   const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

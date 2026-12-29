@@ -86,6 +86,7 @@ export function QuickViewModal({ product, isOpen, onClose }: QuickViewModalProps
                   src={images[selectedImage] || images[0]}
                   alt={product.title}
                   fill
+                  sizes="(max-width: 768px) 100vw, 384px"
                   className="object-cover"
                 />
               </div>
@@ -103,7 +104,7 @@ export function QuickViewModal({ product, isOpen, onClose }: QuickViewModalProps
                           : "border-oat-300 opacity-70 hover:opacity-100"
                       }`}
                     >
-                      <Image src={img} alt="" fill className="object-cover" />
+                      <Image src={img} alt="" fill sizes="56px" className="object-cover" />
                     </button>
                   ))}
                 </div>

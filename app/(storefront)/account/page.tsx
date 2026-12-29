@@ -5,8 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { Navbar } from "@/components/storefront/Navbar";
-import { Footer } from "@/components/storefront/Footer";
 import { formatPrice, formatDate } from "@/lib/utils";
 import { useCart } from "@/lib/cart-context";
 import {
@@ -185,9 +183,7 @@ export default function AccountPage() {
   });
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF6F0]">
-      <Navbar />
-
+    <div className="flex-1 flex flex-col bg-[#FAF6F0]">
       <main className="flex-1 py-10 sm:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           {/* =================================================================
@@ -608,6 +604,7 @@ export default function AccountPage() {
                                         src={item.image}
                                         alt={item.title}
                                         fill
+                                        sizes="56px"
                                         className="object-cover"
                                       />
                                     </div>
@@ -1156,8 +1153,6 @@ export default function AccountPage() {
           </div>
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 }

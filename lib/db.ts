@@ -22,14 +22,20 @@ export async function connectToDatabase(): Promise<typeof mongoose | null> {
     return null;
   }
 
-  if (cached!.conn) {
+  if (cached!.conn && cached!.conn.connection.readyState === 1) {
     return cached!.conn;
+  }
+
+  if (cached!.conn && cached!.conn.connection.readyState !== 1) {
+    cached!.conn = null;
+    cached!.promise = null;
   }
 
   if (!cached!.promise) {
     const opts = {
       bufferCommands: false,
       serverSelectionTimeoutMS: 5000,
+      maxPoolSize: 10,
     };
 
     cached!.promise = mongoose

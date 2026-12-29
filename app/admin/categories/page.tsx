@@ -106,7 +106,7 @@ export default function AdminCategoriesPage() {
                 >
                   <div className="flex items-center gap-3">
                     <div className="relative w-14 h-14 rounded-2xl overflow-hidden bg-cream-100 border border-cream-200 flex-shrink-0">
-                      <Image src={cat.image} alt={cat.name} fill className="object-cover" />
+                      <Image src={cat.image} alt={cat.name} fill sizes="56px" className="object-cover" />
                     </div>
                     <div>
                       <h3 className="font-serif font-bold text-sm text-cocoa-800">{cat.name}</h3>

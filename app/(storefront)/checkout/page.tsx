@@ -4,8 +4,6 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Navbar } from "@/components/storefront/Navbar";
-import { Footer } from "@/components/storefront/Footer";
 import { useCart } from "@/lib/cart-context";
 import { formatPrice } from "@/lib/utils";
 import {
@@ -121,8 +119,7 @@ export default function CheckoutPage() {
 
   if (cart.length === 0) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#FFF9F4]">
-        <Navbar />
+      <div className="flex-1 flex flex-col bg-[#FFF9F4]">
         <main className="flex-1 flex items-center justify-center p-6 text-center">
           <div className="max-w-md space-y-4">
             <h2 className="font-serif text-2xl font-bold text-cocoa-800">Your bag is empty</h2>
@@ -135,15 +132,12 @@ export default function CheckoutPage() {
             </Link>
           </div>
         </main>
-        <Footer />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFF9F4]">
-      <Navbar />
-
+    <div className="flex-1 flex flex-col bg-[#FFF9F4]">
       <main className="flex-1 py-10 sm:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8 text-center sm:text-left">
@@ -348,7 +342,7 @@ export default function CheckoutPage() {
                       className="flex gap-3 pt-3 first:pt-0"
                     >
                       <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-cream-100 border border-cream-200 flex-shrink-0">
-                        <Image src={item.image} alt={item.title} fill className="object-cover" />
+                        <Image src={item.image} alt={item.title} fill sizes="56px" className="object-cover" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <h4 className="text-xs font-semibold text-cocoa-800 line-clamp-1">
@@ -438,8 +432,6 @@ export default function CheckoutPage() {
           </form>
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 }

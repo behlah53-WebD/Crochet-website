@@ -73,5 +73,9 @@ const ProductSchema = new Schema<IProduct>(
   { timestamps: true }
 );
 
+ProductSchema.index({ category: 1, price: 1 });
+ProductSchema.index({ isFeatured: 1, createdAt: -1 });
+ProductSchema.index({ isBestSeller: 1, createdAt: -1 });
+
 export const Product: Model<IProduct> =
   mongoose.models.Product || mongoose.model<IProduct>("Product", ProductSchema);

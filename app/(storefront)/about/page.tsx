@@ -1,10 +1,10 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Navbar } from "@/components/storefront/Navbar";
-import { Footer } from "@/components/storefront/Footer";
 import { Sparkles, Heart, CheckCircle2, ArrowRight } from "lucide-react";
 import { getPageContent, DEFAULT_ABOUT_PAGE } from "@/lib/content";
+
+export const revalidate = 3600;
 
 export default async function AboutPage() {
   const content = (await getPageContent("about")) || DEFAULT_ABOUT_PAGE;
@@ -16,9 +16,7 @@ export default async function AboutPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF6F0]">
-      <Navbar />
-
+    <div className="flex-1 flex flex-col bg-[#FAF6F0]">
       <main className="flex-1 py-12 sm:py-20">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
           {/* Header Banner */}
@@ -49,6 +47,7 @@ export default async function AboutPage() {
                 }
                 alt="Aanya Verma, founder of Loom & Love"
                 fill
+                sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover"
               />
             </div>
@@ -134,8 +133,6 @@ export default async function AboutPage() {
           </div>
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 }

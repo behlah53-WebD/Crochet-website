@@ -184,6 +184,7 @@ export function ColorSwatchPicker() {
                   src={selectedYarn.image}
                   alt={selectedYarn.name}
                   fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-espresso-900/70 via-espresso-900/10 to-transparent" />

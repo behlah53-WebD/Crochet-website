@@ -1,25 +1,43 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { Product } from "@/types";
 import { formatPrice } from "@/lib/utils";
 import { useCart } from "@/lib/cart-context";
 import { Heart, ShoppingBag, Eye, Star, Sparkles, Clock } from "lucide-react";
-import { QuickViewModal } from "./QuickViewModal";
 import { motion } from "framer-motion";
+
+const QuickViewModal = dynamic(
+  () => import("./QuickViewModal").then((mod) => mod.QuickViewModal),
+  { ssr: false }
+);
 
 interface ProductCardProps {
   product: Product;
 }
 
 export function ProductCard({ product }: ProductCardProps) {
+  const router = useRouter();
   const { addToCart, isInWishlist, toggleWishlist } = useCart();
   const [isHovered, setIsHovered] = useState(false);
   const [quickViewOpen, setQuickViewOpen] = useState(false);
+  const [hasOpenedQuickView, setHasOpenedQuickView] = useState(false);
   const [selectedVariantIndex, setSelectedVariantIndex] = useState(0);
   const [heartPopped, setHeartPopped] = useState(false);
+  const prefetchedRef = useRef(false);
+
+  const productHref = `/products/${product.slug || product._id}`;
+
+  const prefetchProduct = () => {
+    if (!prefetchedRef.current) {
+      prefetchedRef.current = true;
+      router.prefetch(productHref);
+    }
+  };
 
   const isFavorited = isInWishlist(product._id);
   const currentVariant = product.variants?.[selectedVariantIndex];
@@ -59,19 +77,24 @@ export function ProductCard({ product }: ProductCardProps) {
     <>
       <div
         className="group relative flex flex-col bg-[#FDFBF7] rounded-3xl border border-[#E5DAC6]/80 shadow-polaroid hover:shadow-clay-bloom hover:border-clay-300 transition-all duration-500 overflow-hidden transform-gpu hover:-translate-y-1.5"
-        onMouseEnter={() => setIsHovered(true)}
+        onMouseEnter={() => {
+          setIsHovered(true);
+          prefetchProduct();
+        }}
         onMouseLeave={() => setIsHovered(false)}
+        onFocus={prefetchProduct}
+        onTouchStart={prefetchProduct}
       >
         {/* Polaroid / Swatch Frame Image Container */}
         <div className="relative aspect-square w-full overflow-hidden bg-[#F5ECE1] p-2 sm:p-2.5">
           <div className="relative w-full h-full rounded-2xl overflow-hidden">
-            <Link href={`/products/${product.slug || product._id}`} className="block w-full h-full relative">
+            <Link href={productHref} prefetch={false} className="block w-full h-full relative">
               <Image
                 src={isHovered && secondaryImage ? secondaryImage : displayImage}
                 alt={product.title}
                 fill
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
               />
             </Link>
           </div>
@@ -123,6 +146,7 @@ export function ProductCard({ product }: ProductCardProps) {
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
+                setHasOpenedQuickView(true);
                 setQuickViewOpen(true);
               }}
               className="p-2 rounded-full bg-[#FAF6F0]/90 hover:bg-[#FAF6F0] text-espresso-600 hover:text-clay-600 backdrop-blur-md shadow-md opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-x-2 group-hover:translate-x-0"
@@ -161,7 +185,7 @@ export function ProductCard({ product }: ProductCardProps) {
             </div>
 
             {/* Title */}
-            <Link href={`/products/${product.slug || product._id}`}>
+            <Link href={productHref} prefetch={false}>
               <h3 className="font-serif text-sm sm:text-base font-semibold text-espresso-700 group-hover:text-clay-600 transition-colors line-clamp-1">
                 {product.title}
               </h3>
@@ -226,12 +250,14 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
       </div>
 
-      {/* Quick View Modal */}
-      <QuickViewModal
-        product={product}
-        isOpen={quickViewOpen}
-        onClose={() => setQuickViewOpen(false)}
-      />
+      {/* Quick View Modal (lazy-loaded on first open) */}
+      {hasOpenedQuickView && (
+        <QuickViewModal
+          product={product}
+          isOpen={quickViewOpen}
+          onClose={() => setQuickViewOpen(false)}
+        />
+      )}
     </>
   );
 }

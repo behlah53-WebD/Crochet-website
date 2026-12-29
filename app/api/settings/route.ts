@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/db";
 import { SiteSettings } from "@/models/SiteSettings";
-import { DEFAULT_SITE_SETTINGS } from "@/lib/content";
+import { DEFAULT_SITE_SETTINGS } from "@/lib/default-content";
+import { revalidateSiteSettings } from "@/lib/revalidate";
 
 export async function GET() {
   try {
@@ -31,8 +32,10 @@ export async function PUT(request: Request) {
         Object.assign(settings, body);
         await settings.save();
       }
+      revalidateSiteSettings();
       return NextResponse.json(settings);
     }
+    revalidateSiteSettings();
     return NextResponse.json(body);
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

@@ -3,6 +3,7 @@ import { getProducts } from "@/lib/products";
 import { connectToDatabase } from "@/lib/db";
 import { Product } from "@/models/Product";
 import { slugify } from "@/lib/utils";
+import { revalidateCatalog } from "@/lib/revalidate";
 
 export async function GET(request: Request) {
   try {
@@ -41,9 +42,14 @@ export async function POST(request: Request) {
         ...body,
         slug,
       });
+      revalidateCatalog({
+        slugs: [newProduct.slug],
+        categories: [newProduct.category],
+      });
       return NextResponse.json(newProduct, { status: 201 });
     }
 
+    revalidateCatalog({ slugs: [slug], categories: [body.category] });
     return NextResponse.json({ ...body, _id: "prod-" + Date.now(), slug }, { status: 201 });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
@@ -57,13 +63,19 @@ export async function PUT(request: Request) {
     const db = await connectToDatabase();
 
     if (db && Product && _id) {
+      const existing = await Product.findById(_id).select("slug category").lean();
       if (updateData.title && !updateData.slug) {
         updateData.slug = slugify(updateData.title);
       }
       const updated = await Product.findByIdAndUpdate(_id, updateData, { new: true });
+      revalidateCatalog({
+        slugs: [existing?.slug, updated?.slug].filter(Boolean) as string[],
+        categories: [existing?.category, updated?.category].filter(Boolean) as string[],
+      });
       return NextResponse.json(updated);
     }
 
+    revalidateCatalog();
     return NextResponse.json(body);
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
@@ -77,10 +89,15 @@ export async function DELETE(request: Request) {
     const db = await connectToDatabase();
 
     if (db && Product && id) {
-      await Product.findByIdAndDelete(id);
+      const deleted = await Product.findByIdAndDelete(id).select("slug category").lean();
+      revalidateCatalog({
+        slugs: deleted?.slug ? [deleted.slug] : [],
+        categories: deleted?.category ? [deleted.category] : [],
+      });
       return NextResponse.json({ success: true });
     }
 
+    revalidateCatalog();
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

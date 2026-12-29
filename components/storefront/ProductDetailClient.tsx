@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Product } from "@/types";
 import { formatPrice } from "@/lib/utils";
@@ -25,18 +25,25 @@ import {
   Gift,
   Feather,
   Maximize2,
-  X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { motion, AnimatePresence } from "framer-motion";
-import { ProductCard } from "./ProductCard";
+
+const ProductLightboxModal = dynamic(
+  () => import("./ProductDetailModals").then((mod) => mod.ProductLightboxModal),
+  { ssr: false }
+);
+
+const ReviewSubmissionModal = dynamic(
+  () => import("./ProductDetailModals").then((mod) => mod.ReviewSubmissionModal),
+  { ssr: false }
+);
 
 interface ProductDetailClientProps {
   product: Product;
-  relatedProducts: Product[];
+  relatedProductsSlot?: React.ReactNode;
 }
 
-export function ProductDetailClient({ product, relatedProducts }: ProductDetailClientProps) {
+export function ProductDetailClient({ product, relatedProductsSlot }: ProductDetailClientProps) {
   const router = useRouter();
   const { addToCart, isInWishlist, toggleWishlist } = useCart();
 
@@ -51,6 +58,7 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
   const [pincode, setPincode] = useState("");
   const [pincodeStatus, setPincodeStatus] = useState<string | null>(null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [hasOpenedLightbox, setHasOpenedLightbox] = useState(false);
 
   // Accordions open state
   const [openAccordion, setOpenAccordion] = useState<string | null>("craft");
@@ -78,6 +86,7 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
   ]);
 
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [hasOpenedReviewModal, setHasOpenedReviewModal] = useState(false);
   const [reviewName, setReviewName] = useState("");
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState("");
@@ -152,6 +161,7 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
               alt={product.title}
               fill
               priority
+              sizes="(max-width: 1024px) 100vw, 58vw"
               className="object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
             />
 
@@ -188,7 +198,10 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
               {/* Lightbox Fullscreen Button */}
               <button
                 suppressHydrationWarning
-                onClick={() => setLightboxOpen(true)}
+                onClick={() => {
+                  setHasOpenedLightbox(true);
+                  setLightboxOpen(true);
+                }}
                 className="p-3 rounded-full bg-[#FAF6F0]/90 text-espresso-600 hover:text-clay-600 hover:bg-[#FAF6F0] backdrop-blur-md shadow-md transition-all"
                 aria-label="View Fullscreen"
               >
@@ -211,7 +224,7 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
                       : "border-oat-300 opacity-75 hover:opacity-100"
                   }`}
                 >
-                  <Image src={img} alt="" fill className="object-cover" />
+                  <Image src={img} alt="" fill sizes="80px" className="object-cover" />
                 </button>
               ))}
             </div>
@@ -500,7 +513,10 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
 
           <button
             suppressHydrationWarning
-            onClick={() => setReviewModalOpen(true)}
+            onClick={() => {
+              setHasOpenedReviewModal(true);
+              setReviewModalOpen(true);
+            }}
             className="px-6 py-2.5 rounded-full bg-[#FDFBF7] text-espresso-800 border border-[#E5DAC6] hover:border-clay-400 text-xs font-semibold tracking-wider uppercase transition-all shadow-linen flex items-center gap-2"
           >
             <MessageSquareHeart className="w-4 h-4 text-clay-600" />
@@ -541,25 +557,8 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
         </div>
       </div>
 
-      {/* Related "You May Also Love" Section */}
-      {relatedProducts && relatedProducts.length > 0 && (
-        <div className="pt-12 border-t border-[#E5DAC6]">
-          <div className="mb-8">
-            <span className="text-xs uppercase font-bold tracking-widest text-clay-600">
-              Handmade Pairings
-            </span>
-            <h2 className="font-serif text-2xl sm:text-3xl text-espresso-800 font-bold mt-1">
-              Pairs Beautifully With
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {relatedProducts.slice(0, 4).map((rel) => (
-              <ProductCard key={rel._id} product={rel} />
-            ))}
-          </div>
-        </div>
-      )}
+      {/* Related "You May Also Love" Section (rendered by Server Component) */}
+      {relatedProductsSlot}
 
       {/* Sticky Mobile Purchase Bar */}
       <div className="lg:hidden fixed bottom-[4.75rem] sm:bottom-[5rem] left-0 right-0 z-30 p-2.5 sm:p-3 bg-[#FDFBF7]/95 backdrop-blur-md border-t border-[#E5DAC6] shadow-studio-float flex items-center justify-between gap-3">
@@ -585,122 +584,29 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
         </div>
       </div>
 
-      {/* Fullscreen Lightbox Modal */}
-      <AnimatePresence>
-        {lightboxOpen && (
-          <div className="fixed inset-0 z-50 bg-[#2B2320]/90 backdrop-blur-md flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              className="relative max-w-4xl max-h-[90vh] w-full aspect-square rounded-3xl overflow-hidden"
-            >
-              <Image
-                src={images[activeImageIndex] || images[0]}
-                alt={product.title}
-                fill
-                className="object-contain"
-              />
-              <button
-                suppressHydrationWarning
-                onClick={() => setLightboxOpen(false)}
-                className="absolute top-4 right-4 p-3 rounded-full bg-[#FAF6F0]/90 hover:bg-[#FAF6F0] text-espresso-800 shadow-md transition-colors"
-                aria-label="Close lightbox"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      {/* Fullscreen Lightbox Modal (lazy-loaded on first open) */}
+      {hasOpenedLightbox && (
+        <ProductLightboxModal
+          isOpen={lightboxOpen}
+          imageSrc={images[activeImageIndex] || images[0]}
+          alt={product.title}
+          onClose={() => setLightboxOpen(false)}
+        />
+      )}
 
-      {/* Review Submission Modal */}
-      {reviewModalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto p-4 flex items-center justify-center">
-          <div
-            onClick={() => setReviewModalOpen(false)}
-            className="fixed inset-0 bg-[#2B2320]/60 backdrop-blur-xs"
-          />
-          <div className="relative w-full max-w-md bg-[#FDFBF7] rounded-4xl p-6 sm:p-8 shadow-studio-float border border-[#E5DAC6] space-y-4 z-10">
-            <h3 className="font-serif text-xl font-bold text-espresso-800">
-              Share Your Artisan Experience
-            </h3>
-            <form onSubmit={handleSubmitReview} className="space-y-4">
-              <div>
-                <label className="text-xs font-semibold text-espresso-700 block mb-1">
-                  Your Name
-                </label>
-                <input
-                  suppressHydrationWarning
-                  type="text"
-                  required
-                  placeholder="e.g. Radhika Sharma"
-                  value={reviewName}
-                  onChange={(e) => setReviewName(e.target.value)}
-                  className="w-full text-xs px-3.5 py-2.5 rounded-xl bg-[#FAF6F0] border border-[#E5DAC6] text-espresso-800 focus:outline-none focus:border-clay-500"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs font-semibold text-espresso-700 block mb-1">
-                  Rating
-                </label>
-                <div className="flex gap-2">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      suppressHydrationWarning
-                      type="button"
-                      key={star}
-                      onClick={() => setReviewRating(star)}
-                      className="p-1"
-                    >
-                      <Star
-                        className={`w-6 h-6 ${
-                          star <= reviewRating
-                            ? "fill-amber-500 text-amber-500"
-                            : "text-oat-300"
-                        }`}
-                      />
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-semibold text-espresso-700 block mb-1">
-                  Your Review
-                </label>
-                <textarea
-                  suppressHydrationWarning
-                  required
-                  rows={4}
-                  placeholder="What did you love most about the stitches, color, or packaging?"
-                  value={reviewComment}
-                  onChange={(e) => setReviewComment(e.target.value)}
-                  className="w-full text-xs p-3.5 rounded-xl bg-[#FAF6F0] border border-[#E5DAC6] text-espresso-800 focus:outline-none focus:border-clay-500"
-                />
-              </div>
-
-              <div className="flex gap-2 pt-2">
-                <button
-                  suppressHydrationWarning
-                  type="button"
-                  onClick={() => setReviewModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-full border border-[#E5DAC6] text-xs font-semibold text-espresso-600 hover:bg-[#FAF6F0]"
-                >
-                  Cancel
-                </button>
-                <button
-                  suppressHydrationWarning
-                  type="submit"
-                  className="flex-1 py-2.5 rounded-full bg-clay-500 hover:bg-clay-600 text-[#FAF6F0] text-xs font-semibold uppercase tracking-wider"
-                >
-                  Submit
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+      {/* Review Submission Modal (lazy-loaded on first open) */}
+      {hasOpenedReviewModal && (
+        <ReviewSubmissionModal
+          isOpen={reviewModalOpen}
+          reviewName={reviewName}
+          reviewRating={reviewRating}
+          reviewComment={reviewComment}
+          onNameChange={setReviewName}
+          onRatingChange={setReviewRating}
+          onCommentChange={setReviewComment}
+          onClose={() => setReviewModalOpen(false)}
+          onSubmit={handleSubmitReview}
+        />
       )}
     </div>
   );

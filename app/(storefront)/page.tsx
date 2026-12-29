@@ -1,8 +1,6 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Navbar } from "@/components/storefront/Navbar";
-import { Footer } from "@/components/storefront/Footer";
 import { Hero } from "@/components/storefront/Hero";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { ColorSwatchPicker } from "@/components/storefront/ColorSwatchPicker";
@@ -28,6 +26,8 @@ import {
   CheckCircle2,
   Package,
 } from "lucide-react";
+
+export const revalidate = 3600;
 
 export default async function HomePage() {
   const [categories, featuredProducts, bestSellers, homeContent, customerNotes] =
@@ -60,9 +60,7 @@ export default async function HomePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF6F0]">
-      <Navbar />
-
+    <div className="flex-1 flex flex-col bg-[#FAF6F0]">
       <main className="flex-1">
         {/* =====================================================================
             1. HERO SECTION (Warm oat canvas, Fraunces headline, framed polaroid)
@@ -157,6 +155,7 @@ export default async function HomePage() {
                       src={cat.image}
                       alt={cat.name}
                       fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                       className="object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-espresso-900/85 via-espresso-900/30 to-transparent z-10" />
@@ -243,6 +242,7 @@ export default async function HomePage() {
                       }
                       alt="Artisan hands crocheting milk cotton bag"
                       fill
+                      sizes="(max-width: 640px) 256px, 288px"
                       className="object-cover"
                     />
                   </div>
@@ -262,6 +262,7 @@ export default async function HomePage() {
                       }
                       alt="Forever tulip flower bouquet handmade"
                       fill
+                      sizes="(max-width: 640px) 224px, 256px"
                       className="object-cover"
                     />
                   </div>
@@ -458,6 +459,7 @@ export default async function HomePage() {
                         src={note.avatar}
                         alt={note.name}
                         fill
+                        sizes="44px"
                         className="object-cover"
                       />
                     </div>
@@ -507,6 +509,7 @@ export default async function HomePage() {
                     src={img}
                     alt={`Atelier creation ${i + 1}`}
                     fill
+                    sizes="(max-width: 768px) 50vw, 25vw"
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-espresso-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
@@ -568,9 +571,6 @@ export default async function HomePage() {
           </div>
         </section>
       </main>
-
-      {/* 12. FOOTER */}
-      <Footer />
     </div>
   );
 }

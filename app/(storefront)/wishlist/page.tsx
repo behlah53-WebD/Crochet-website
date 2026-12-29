@@ -3,8 +3,6 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Navbar } from "@/components/storefront/Navbar";
-import { Footer } from "@/components/storefront/Footer";
 import { useCart } from "@/lib/cart-context";
 import { formatPrice } from "@/lib/utils";
 import { Product } from "@/types";
@@ -45,9 +43,7 @@ export default function WishlistPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFF9F4]">
-      <Navbar />
-
+    <div className="flex-1 flex flex-col bg-[#FFF9F4]">
       <main className="flex-1 py-12 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-10 text-center sm:text-left">
@@ -90,6 +86,7 @@ export default function WishlistPage() {
                       src={product.images[0]}
                       alt={product.title}
                       fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                       className="object-cover"
                     />
                     <button
@@ -126,8 +123,6 @@ export default function WishlistPage() {
           )}
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 }

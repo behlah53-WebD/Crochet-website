@@ -2,11 +2,17 @@ import React from "react";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { Navbar } from "@/components/storefront/Navbar";
-import { Footer } from "@/components/storefront/Footer";
 import { ProductCard } from "@/components/storefront/ProductCard";
-import { getProducts, getCategories } from "@/lib/products";
+import { getProducts, getCategories, getCategorySlugs } from "@/lib/products";
 import { Sparkles, ChevronRight } from "lucide-react";
+
+export const revalidate = 3600;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  const slugs = await getCategorySlugs();
+  return slugs.map((slug) => ({ slug }));
+}
 
 interface CategoryPageProps {
   params: Promise<{
@@ -21,20 +27,22 @@ export default async function CategoryPage(props: CategoryPageProps) {
     notFound();
   }
 
-  const categories = await getCategories();
   const decodedSlug = decodeURIComponent(slug);
-  const currentCategory = categories.find((c) => c.slug === slug || c.slug === decodedSlug);
+  const [categories, products] = await Promise.all([
+    getCategories(),
+    getProducts({ category: decodedSlug }),
+  ]);
+
+  const currentCategory = categories.find(
+    (c) => c.slug === slug || c.slug === decodedSlug
+  );
 
   if (!currentCategory) {
     notFound();
   }
 
-  const products = await getProducts({ category: slug });
-
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF6F0]">
-      <Navbar />
-
+    <div className="flex-1 flex flex-col bg-[#FAF6F0]">
       <main className="flex-1 py-8 sm:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb */}
@@ -69,6 +77,7 @@ export default async function CategoryPage(props: CategoryPageProps) {
                 src={currentCategory.image}
                 alt={currentCategory.name}
                 fill
+                sizes="(max-width: 640px) 144px, 176px"
                 className="object-cover"
               />
             </div>
@@ -82,8 +91,6 @@ export default async function CategoryPage(props: CategoryPageProps) {
           </div>
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 }

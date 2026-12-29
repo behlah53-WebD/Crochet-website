@@ -162,6 +162,7 @@ export function CartDrawer() {
                           src={item.image}
                           alt={item.title}
                           fill
+                          sizes="80px"
                           className="object-cover"
                         />
                       </div>

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/db";
 import { Testimonial } from "@/models/Testimonial";
-import { DEFAULT_TESTIMONIALS } from "@/lib/content";
+import { DEFAULT_TESTIMONIALS } from "@/lib/default-content";
+import { revalidateTestimonials } from "@/lib/revalidate";
 
 export async function GET(request: Request) {
   try {
@@ -48,8 +49,10 @@ export async function POST(request: Request) {
         isFeatured: body.isFeatured !== undefined ? body.isFeatured : true,
         displayOrder: body.displayOrder || 0,
       });
+      revalidateTestimonials();
       return NextResponse.json(created, { status: 201 });
     }
+    revalidateTestimonials();
     return NextResponse.json({ ...body, _id: "test-" + Date.now() }, { status: 201 });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
@@ -63,8 +66,10 @@ export async function PUT(request: Request) {
     const db = await connectToDatabase();
     if (db && Testimonial && _id) {
       const updated = await Testimonial.findByIdAndUpdate(_id, updateData, { new: true });
+      revalidateTestimonials();
       return NextResponse.json(updated);
     }
+    revalidateTestimonials();
     return NextResponse.json(body);
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
@@ -78,8 +83,10 @@ export async function DELETE(request: Request) {
     const db = await connectToDatabase();
     if (db && Testimonial && id) {
       await Testimonial.findByIdAndDelete(id);
+      revalidateTestimonials();
       return NextResponse.json({ success: true });
     }
+    revalidateTestimonials();
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

@@ -4,8 +4,6 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useParams } from "next/navigation";
-import { Navbar } from "@/components/storefront/Navbar";
-import { Footer } from "@/components/storefront/Footer";
 import { formatPrice } from "@/lib/utils";
 import confetti from "canvas-confetti";
 import {
@@ -61,9 +59,7 @@ export default function OrderSuccessPage(props: any) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFF9F4]">
-      <Navbar />
-
+    <div className="flex-1 flex flex-col bg-[#FFF9F4]">
       <main className="flex-1 py-12 sm:py-16 print:p-0">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="p-8 sm:p-12 rounded-4xl bg-white border border-[#EFC8D1] shadow-float space-y-8 print:shadow-none print:border-none">
@@ -114,7 +110,7 @@ export default function OrderSuccessPage(props: any) {
                     <div key={idx} className="py-3 flex items-center justify-between gap-4">
                       <div className="flex items-center gap-3">
                         <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-cream-100 flex-shrink-0">
-                          <Image src={item.image} alt={item.title} fill className="object-cover" />
+                          <Image src={item.image} alt={item.title} fill sizes="48px" className="object-cover" />
                         </div>
                         <div>
                           <p className="text-xs font-semibold text-cocoa-800">{item.title}</p>
@@ -172,8 +168,6 @@ export default function OrderSuccessPage(props: any) {
           </div>
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 }

@@ -174,6 +174,7 @@ export default function AdminProductsPage() {
                           src={prod.images?.[0] || "https://placehold.co/100x100?text=Product"}
                           alt={prod.title || "Product"}
                           fill
+                          sizes="48px"
                           className="object-cover"
                         />
                       </div>

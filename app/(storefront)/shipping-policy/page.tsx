@@ -1,13 +1,10 @@
 import React from "react";
-import { Navbar } from "@/components/storefront/Navbar";
-import { Footer } from "@/components/storefront/Footer";
-import { Truck, ShieldCheck, Clock, Heart } from "lucide-react";
+
+export const revalidate = 3600;
 
 export default function ShippingPolicyPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFF9F4]">
-      <Navbar />
-
+    <div className="flex-1 flex flex-col bg-[#FFF9F4]">
       <main className="flex-1 py-14 sm:py-20">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="text-center space-y-3">
@@ -63,8 +60,6 @@ export default function ShippingPolicyPage() {
           </div>
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 }

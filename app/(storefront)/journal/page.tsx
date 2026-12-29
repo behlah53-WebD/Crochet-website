@@ -1,17 +1,15 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Navbar } from "@/components/storefront/Navbar";
-import { Footer } from "@/components/storefront/Footer";
 import { MOCK_BLOG_POSTS } from "@/lib/mock-data";
 import { formatDate } from "@/lib/utils";
-import { BookOpen, Clock, ArrowRight, Sparkles } from "lucide-react";
+import { BookOpen, Clock, ArrowRight } from "lucide-react";
+
+export const revalidate = 3600;
 
 export default function JournalPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFF9F4]">
-      <Navbar />
-
+    <div className="flex-1 flex flex-col bg-[#FFF9F4]">
       <main className="flex-1 py-12 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           {/* Header */}
@@ -39,6 +37,7 @@ export default function JournalPage() {
                     src={post.coverImage}
                     alt={post.title}
                     fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-dustyrose text-xs font-semibold uppercase tracking-wider">
@@ -83,8 +82,6 @@ export default function JournalPage() {
           </div>
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 }

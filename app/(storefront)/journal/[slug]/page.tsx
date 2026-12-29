@@ -2,11 +2,16 @@ import React from "react";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { Navbar } from "@/components/storefront/Navbar";
-import { Footer } from "@/components/storefront/Footer";
 import { MOCK_BLOG_POSTS } from "@/lib/mock-data";
 import { formatDate } from "@/lib/utils";
-import { ChevronRight, Clock, ArrowLeft, Heart, Share2 } from "lucide-react";
+import { ChevronRight, Clock, ArrowLeft } from "lucide-react";
+
+export const revalidate = 3600;
+export const dynamicParams = true;
+
+export function generateStaticParams() {
+  return MOCK_BLOG_POSTS.map((post) => ({ slug: post.slug }));
+}
 
 export default async function JournalPostPage(props: { params: Promise<{ slug: string }> }) {
   const params = await props.params;
@@ -22,9 +27,7 @@ export default async function JournalPostPage(props: { params: Promise<{ slug: s
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFF9F4]">
-      <Navbar />
-
+    <div className="flex-1 flex flex-col bg-[#FFF9F4]">
       <main className="flex-1 py-10 sm:py-16">
         <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           {/* Breadcrumb */}
@@ -57,7 +60,14 @@ export default async function JournalPostPage(props: { params: Promise<{ slug: s
 
           {/* Featured Image */}
           <div className="relative aspect-[16/9] rounded-4xl overflow-hidden shadow-float border-2 border-white bg-cream-100">
-            <Image src={post.coverImage} alt={post.title} fill className="object-cover" />
+            <Image
+              src={post.coverImage}
+              alt={post.title}
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, 768px"
+              className="object-cover"
+            />
           </div>
 
           {/* Article Content */}
@@ -77,8 +87,6 @@ export default async function JournalPostPage(props: { params: Promise<{ slug: s
           </div>
         </article>
       </main>
-
-      <Footer />
     </div>
   );
 }

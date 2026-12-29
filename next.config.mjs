@@ -26,7 +26,11 @@ const nextConfig = {
     NEXTAUTH_URL: resolvedAuthUrl,
     NEXTAUTH_URL_INTERNAL: resolvedAuthUrl,
   },
+  experimental: {
+    optimizePackageImports: ["lucide-react", "framer-motion"],
+  },
   images: {
+    formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
         protocol: 'https',

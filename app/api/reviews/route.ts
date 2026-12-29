@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/db";
 import { Review } from "@/models/Review";
 import { MOCK_REVIEWS } from "@/lib/mock-data";
+import { revalidateCatalog } from "@/lib/revalidate";
 
 export async function GET(request: Request) {
   try {
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
     const db = await connectToDatabase();
     if (db && Review) {
       const saved = await Review.create(payload);
+      revalidateCatalog();
       return NextResponse.json(saved, { status: 201 });
     }
 
@@ -45,6 +47,7 @@ export async function POST(request: Request) {
       _id: "rev-" + Date.now(),
     });
 
+    revalidateCatalog();
     return NextResponse.json({ ...payload, _id: "rev-" + Date.now() }, { status: 201 });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
@@ -59,6 +62,7 @@ export async function PUT(request: Request) {
 
     if (db && Review && _id) {
       const updated = await Review.findByIdAndUpdate(_id, updateData, { new: true });
+      revalidateCatalog();
       return NextResponse.json(updated);
     }
 
@@ -76,6 +80,7 @@ export async function DELETE(request: Request) {
 
     if (db && Review && id) {
       await Review.findByIdAndDelete(id);
+      revalidateCatalog();
       return NextResponse.json({ success: true });
     }
 

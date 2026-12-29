@@ -3,16 +3,16 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { useCart } from "@/lib/cart-context";
-import { CartDrawer } from "./CartDrawer";
+import { Category } from "@/types";
 import {
   ShoppingBag,
   Heart,
   Search,
   User,
-  Menu,
   X,
   Sparkles,
   ChevronDown,
@@ -24,6 +24,16 @@ import {
   Flower2,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+
+const CartDrawer = dynamic(
+  () => import("./CartDrawer").then((mod) => mod.CartDrawer),
+  { ssr: false }
+);
+
+const SearchModal = dynamic(
+  () => import("./SearchModal").then((mod) => mod.SearchModal),
+  { ssr: false }
+);
 
 const ICON_MAP: Record<string, any> = {
   Sparkles,
@@ -72,15 +82,48 @@ const DEFAULT_MEGA_CATEGORIES = [
   },
 ];
 
-export function Navbar() {
+interface NavbarSettings {
+  storeName?: string;
+  tagline?: string;
+  announcements?: { text: string; iconName?: string; link?: string }[];
+}
+
+interface NavbarProps {
+  initialSettings?: NavbarSettings;
+  initialCategories?: Category[];
+}
+
+function mapAnnouncements(list: { text: string; iconName?: string; link?: string }[]) {
+  return list.map((a) => ({
+    text: a.text,
+    icon: ICON_MAP[a.iconName || ""] || Sparkles,
+    link: a.link,
+  }));
+}
+
+function mapMegaCategories(cats: Category[]) {
+  return cats.slice(0, 4).map((c) => ({
+    name: c.name,
+    href: `/category/${c.slug}`,
+    desc: c.description || "Handcrafted creation",
+    image:
+      c.image ||
+      "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?q=80&w=600&auto=format&fit=crop",
+    count: `${c.itemCount || 3}+ creations`,
+  }));
+}
+
+export function Navbar({ initialSettings, initialCategories }: NavbarProps = {}) {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session } = useSession();
-  const { cartCount, wishlistCount, setIsCartOpen } = useCart();
+  const { cartCount, wishlistCount, isCartOpen, setIsCartOpen } = useCart();
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [hasOpenedSearch, setHasOpenedSearch] = useState(false);
+  const [hasOpenedCart, setHasOpenedCart] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [shopMegaOpen, setShopMegaOpen] = useState(false);
@@ -91,47 +134,70 @@ export function Navbar() {
     setMounted(true);
   }, []);
 
-  const [announcements, setAnnouncements] = useState<any[]>(DEFAULT_ANNOUNCEMENTS);
-  const [megaCategories, setMegaCategories] = useState<any[]>(DEFAULT_MEGA_CATEGORIES);
-  const [brandName, setBrandName] = useState("Loom & Love");
-  const [tagline, setTagline] = useState("Handmade Softness, Woven with Heart");
-
-  // Load dynamic settings and categories from live API
   useEffect(() => {
-    fetch("/api/settings")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.storeName) setBrandName(data.storeName);
-        if (data?.tagline) setTagline(data.tagline);
-        if (data?.announcements && Array.isArray(data.announcements) && data.announcements.length > 0) {
-          setAnnouncements(
-            data.announcements.map((a: any) => ({
-              text: a.text,
-              icon: ICON_MAP[a.iconName] || Sparkles,
-              link: a.link,
-            }))
-          );
-        }
-      })
-      .catch(() => {});
+    if (searchOpen) setHasOpenedSearch(true);
+  }, [searchOpen]);
 
-    fetch("/api/categories")
-      .then((res) => res.json())
-      .then((cats) => {
-        if (Array.isArray(cats) && cats.length > 0) {
-          setMegaCategories(
-            cats.slice(0, 4).map((c: any) => ({
-              name: c.name,
-              href: `/category/${c.slug}`,
-              desc: c.description || "Handcrafted creation",
-              image: c.image || "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?q=80&w=600&auto=format&fit=crop",
-              count: `${c.itemCount || 3}+ creations`,
-            }))
-          );
-        }
-      })
-      .catch(() => {});
-  }, []);
+  useEffect(() => {
+    if (isCartOpen) setHasOpenedCart(true);
+  }, [isCartOpen]);
+
+  const [announcements, setAnnouncements] = useState<any[]>(() =>
+    initialSettings?.announcements?.length
+      ? mapAnnouncements(initialSettings.announcements)
+      : DEFAULT_ANNOUNCEMENTS
+  );
+  const [megaCategories, setMegaCategories] = useState<any[]>(() =>
+    initialCategories?.length
+      ? mapMegaCategories(initialCategories)
+      : DEFAULT_MEGA_CATEGORIES
+  );
+  const [brandName, setBrandName] = useState(initialSettings?.storeName || "Loom & Love");
+  const [tagline, setTagline] = useState(
+    initialSettings?.tagline || "Handmade Softness, Woven with Heart"
+  );
+
+  // Sync if server-provided props change on revalidation
+  useEffect(() => {
+    if (!initialSettings) return;
+    if (initialSettings.storeName) setBrandName(initialSettings.storeName);
+    if (initialSettings.tagline) setTagline(initialSettings.tagline);
+    if (initialSettings.announcements?.length) {
+      setAnnouncements(mapAnnouncements(initialSettings.announcements));
+    }
+  }, [initialSettings]);
+
+  useEffect(() => {
+    if (!initialCategories?.length) return;
+    setMegaCategories(mapMegaCategories(initialCategories));
+  }, [initialCategories]);
+
+  // Fallback client fetch only when rendered outside StorefrontLayout (e.g. not-found)
+  useEffect(() => {
+    if (!initialSettings) {
+      fetch("/api/settings")
+        .then((res) => res.json())
+        .then((data) => {
+          if (data?.storeName) setBrandName(data.storeName);
+          if (data?.tagline) setTagline(data.tagline);
+          if (data?.announcements && Array.isArray(data.announcements) && data.announcements.length > 0) {
+            setAnnouncements(mapAnnouncements(data.announcements));
+          }
+        })
+        .catch(() => {});
+    }
+
+    if (!initialCategories) {
+      fetch("/api/categories")
+        .then((res) => res.json())
+        .then((cats) => {
+          if (Array.isArray(cats) && cats.length > 0) {
+            setMegaCategories(mapMegaCategories(cats));
+          }
+        })
+        .catch(() => {});
+    }
+  }, [initialSettings, initialCategories]);
 
   // Rotating Announcement ticker
   useEffect(() => {
@@ -327,6 +393,7 @@ export function Navbar() {
                                 src={cat.image}
                                 alt={cat.name}
                                 fill
+                                sizes="56px"
                                 className="object-cover group-hover/card:scale-105 transition-transform duration-300"
                               />
                             </div>
@@ -600,69 +667,20 @@ export function Navbar() {
         </div>
       </header>
 
-      {/* 3. Global Fullscreen Search Modal */}
-      <AnimatePresence>
-        {searchOpen && (
-          <div className="fixed inset-0 z-50 flex items-start justify-center pt-24 px-4 bg-cocoa-900/40 backdrop-blur-md">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: -20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: -20 }}
-              className="w-full max-w-2xl bg-white rounded-3xl shadow-atelier p-6 border border-[#EFC8D1] space-y-4"
-            >
-              <div className="flex items-center justify-between pb-2 border-b border-cream-200">
-                <span className="font-serif text-lg font-bold text-cocoa-800 flex items-center gap-2">
-                  <Search className="w-5 h-5 text-dustyrose" /> Search Loom & Love
-                </span>
-                <button
-                  onClick={() => setSearchOpen(false)}
-                  className="p-1.5 rounded-full text-cocoa-400 hover:text-cocoa-700 hover:bg-cream-100"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <form onSubmit={handleSearchSubmit} className="relative">
-                <input
-                  suppressHydrationWarning
-                  type="text"
-                  autoFocus
-                  placeholder="Search handbags, tulip bouquets, amigurumi bunnies, keychains..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full text-sm pl-4 pr-12 py-3.5 rounded-2xl bg-cream-50 border border-cream-300 text-cocoa-800 focus:outline-none focus:border-dustyrose"
-                />
-                <button
-                  suppressHydrationWarning
-                  type="submit"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-dustyrose text-white rounded-xl hover:bg-[#A3707F]"
-                >
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </form>
-
-              <div className="flex flex-wrap items-center gap-2 text-xs pt-1">
-                <span className="text-cocoa-500 text-[11px] uppercase tracking-wider font-semibold">
-                  Popular Searches:
-                </span>
-                {["Pink Tote", "Tulips", "Cloud Bunny", "Coasters", "Gift Set"].map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => {
-                      router.push(`/shop?search=${encodeURIComponent(item)}`);
-                      setSearchOpen(false);
-                    }}
-                    className="px-3 py-1 rounded-full bg-cream-100 hover:bg-blush-100 text-cocoa-700 hover:text-dustyrose transition-colors"
-                  >
-                    {item}
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      {/* 3. Global Fullscreen Search Modal (lazy-loaded on first open) */}
+      {hasOpenedSearch && (
+        <SearchModal
+          isOpen={searchOpen}
+          searchQuery={searchQuery}
+          onSearchQueryChange={setSearchQuery}
+          onSubmit={handleSearchSubmit}
+          onClose={() => setSearchOpen(false)}
+          onQuickSearch={(item) => {
+            router.push(`/shop?search=${encodeURIComponent(item)}`);
+            setSearchOpen(false);
+          }}
+        />
+      )}
 
       {/* 4. Fullscreen Mobile Drawer Menu with Decorative Elements */}
       <AnimatePresence>
@@ -832,8 +850,8 @@ export function Navbar() {
         )}
       </AnimatePresence>
 
-      {/* 5. Sliding Cart Drawer */}
-      <CartDrawer />
+      {/* 5. Sliding Cart Drawer (lazy-loaded on first open) */}
+      {hasOpenedCart && <CartDrawer />}
     </>
   );
 }

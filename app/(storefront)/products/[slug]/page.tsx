@@ -2,11 +2,18 @@ import React from "react";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import Link from "next/link";
-import { Navbar } from "@/components/storefront/Navbar";
-import { Footer } from "@/components/storefront/Footer";
 import { ProductDetailClient } from "@/components/storefront/ProductDetailClient";
-import { getProductBySlug, getProducts } from "@/lib/products";
+import { ProductCard } from "@/components/storefront/ProductCard";
+import { getProductBySlug, getRelatedProducts, getProductSlugs } from "@/lib/products";
 import { ChevronRight } from "lucide-react";
+
+export const revalidate = 3600;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  const slugs = await getProductSlugs();
+  return slugs.map((slug) => ({ slug }));
+}
 
 interface ProductPageProps {
   params: Promise<{
@@ -51,15 +58,30 @@ export default async function ProductPage(props: ProductPageProps) {
     notFound();
   }
 
-  const allProducts = await getProducts();
-  const relatedProducts = allProducts
-    .filter((p) => p._id !== product._id && p.category === product.category)
-    .slice(0, 3);
+  const relatedProducts = await getRelatedProducts(product.category, product._id, 3);
+
+  const relatedProductsSlot =
+    relatedProducts.length > 0 ? (
+      <div className="pt-12 border-t border-[#E5DAC6]">
+        <div className="mb-8">
+          <span className="text-xs uppercase font-bold tracking-widest text-clay-600">
+            Handmade Pairings
+          </span>
+          <h2 className="font-serif text-2xl sm:text-3xl text-espresso-800 font-bold mt-1">
+            Pairs Beautifully With
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {relatedProducts.map((rel) => (
+            <ProductCard key={rel._id} product={rel} />
+          ))}
+        </div>
+      </div>
+    ) : null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFF9F4]">
-      <Navbar />
-
+    <div className="flex-1 flex flex-col bg-[#FFF9F4]">
       <main className="flex-1 py-8 sm:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumbs */}
@@ -81,11 +103,12 @@ export default async function ProductPage(props: ProductPageProps) {
             </span>
           </nav>
 
-          <ProductDetailClient product={product} relatedProducts={relatedProducts} />
+          <ProductDetailClient
+            product={product}
+            relatedProductsSlot={relatedProductsSlot}
+          />
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 }

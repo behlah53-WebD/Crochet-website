@@ -2,8 +2,6 @@
 
 import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { Navbar } from "@/components/storefront/Navbar";
-import { Footer } from "@/components/storefront/Footer";
 import { formatPrice } from "@/lib/utils";
 import {
   Truck,
@@ -197,12 +195,10 @@ function TrackOrderContent() {
 
 export default function TrackOrderPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFF9F4]">
-      <Navbar />
+    <div className="flex-1 flex flex-col bg-[#FFF9F4]">
       <Suspense fallback={<div className="flex-1 flex items-center justify-center p-20 text-xs text-cocoa-500">Loading tracking portal...</div>}>
         <TrackOrderContent />
       </Suspense>
-      <Footer />
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Save, BookOpen, Sparkles, Heart, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
-import { DEFAULT_ABOUT_PAGE } from "@/lib/content";
+import { DEFAULT_ABOUT_PAGE } from "@/lib/default-content";
 
 export default function AdminPagesCMSPage() {
   const [loading, setLoading] = useState(true);
